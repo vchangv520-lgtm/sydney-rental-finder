@@ -1,6 +1,6 @@
 import {icon as I} from './icons.js'
 import {t,zh,setLang,money,dateText,nOptions,nListings} from './labels.js'
-import {filters,fresh,flatten,filterRows,ordered,filterParams,readFilters,uniqueAds,countChanges} from './model.js'
+import {filters,fresh,flatten,filterRows,ordered,filterParams,readFilters,uniqueAds,countChanges,splitEstimate} from './model.js'
 import {esc,button,header,hero,filterBar,toolbar,chips,card,pager,empty,footer} from './ui.js'
 import {makeMap} from './map.js'
 import {startFilters} from './filters.js'
@@ -332,7 +332,7 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',e=>{
  if(e.target.id==='sort')change({...f,sort:e.target.value})
- if(e.target.id==='splitter'&&currentRow)$('splitValue').textContent=money(currentRow.p/Number(e.target.value))+t(' each/wk',' 每人/周')
+ if(e.target.id==='splitter'&&currentRow)$('splitValue').textContent=money(splitEstimate(currentRow,f,Number(e.target.value)))+t(' each/wk',' 每人/周')
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('toolMenu'))$('toolMenu').hidden=true

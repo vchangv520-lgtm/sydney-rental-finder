@@ -19,7 +19,7 @@ export const selections = {
   accept:['single','couples','pair','women','men','students','unknown'],
   features:['students','pets','ac','desk','lock','balcony','kitchen','wardrobe','heater','tv',
     'lift','stepFree','level','wheelchair','singleBed','doubleBed','queen','king','kingSingle','bunk','fan','children','backpackers'],
-  flags:['extra','cap','partition','sublet','student','dates','rate','billsCheck','typeCheck'],
+  flags:['extra','cap','partition','sublet','student','dates','rate','billsCheck','typeCheck','rateCheck'],
   source:['live','indexed','today','card']
 }
 export const groups = {
@@ -38,10 +38,18 @@ export function onePerson(r) {
 export function yearRate(r,f) {
   return f.term?.length===1 && f.term[0]==='year' ? r.rates?.['12'] : null
 }
+export function weeklyTotal(r,f) {
+  return (yearRate(r,f)??r.p)+(f.extras&&r.feePeriod==='week'&&r.fee?r.fee:0)
+}
+export function splitEstimate(r,f,people) {
+  if(r.charges?.maximum&&people>r.charges.maximum)return null
+  const occupancyFee=(r.charges?.overTwo||0)*Math.max(0,people-2)
+  return (weeklyTotal(r,f)+occupancyFee)/people
+}
 export function price(r,f) {
   // No division of a listing without the reader choosing a household size.
-  const perWeek=(yearRate(r,f)??r.p)+(f.extras&&r.feePeriod==='week'&&r.fee?r.fee:0)
-  return f.mode==='split'&&r.basis==='home' ? perWeek / f.people : perWeek
+  const perWeek=weeklyTotal(r,f)
+  return f.mode==='split'&&r.basis==='home' ? splitEstimate(r,f,f.people)??perWeek : perWeek
 }
 export function months(limit) {
   if(!limit) return null
@@ -87,7 +95,7 @@ export function matches(r,f,needle=norm(f.q)) {
     else if(!r.search.includes(needle))return false
   }
   if(f.mode==='solo'&&!onePerson(r))return false
-  if(f.mode==='split'&&r.basis!=='home')return false
+  if(f.mode==='split'&&(r.basis!=='home'||f.people>r.charges?.maximum))return false
   const cost=price(r,f)
   // If the property has an unresolved price range, only match a budget that contains that full range.
   if(f.min!==''&&cost<Number(f.min))return false

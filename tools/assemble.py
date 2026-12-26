@@ -227,7 +227,7 @@ def make_offers(ad,fact,overrides,note=None):
         if section.get('room'):
             add['fromDescription']=1
             if room=='whole':add.pop('bath',None)
-        for key in ('kind','beds','baths','rates','feeNote','feeEstimate','yearNote','deposit'):
+        for key in ('kind','beds','baths','rates','feeNote','feeEstimate','yearNote','deposit','charges','personQuote','to'):
             if section.get(key) is not None:add[key]=section[key]
         if section.get('yearNote'):
             add['statedTerm']=add['term']

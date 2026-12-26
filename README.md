@@ -7,8 +7,8 @@ Harbourlist is an independent, dated rental search for Sydney CBD, UNSW Kensingt
 ## Finding a place
 
 - **Weekly rent** offers the advertised rate, a one-person budget and a whole-home split for two to eight people. Prices are in AUD per week. Known separately charged weekly costs can be included. Check the original ad for unlisted expenses and conditional charges.
-- **One person** uses the full price of a private bedroom or a shared-room amount explicitly quoted for one person. It excludes ambiguous rates, whole homes and offers that require a pair. The split calculator gives estimates only.
-- **Bills** distinguishes four named utilities, some bills, unitemised inclusions, extras and unclear terms. Specify electricity, gas, water, internet or home essentials to require those items together.
+- **One person** uses the full price of a private bedroom or a shared-room amount explicitly quoted for one person. It excludes ambiguous rates, whole homes and offers that require a pair. The split calculator gives estimates only. It applies recorded occupancy limits and explicit per-person rent above the base occupancy when available.
+- **Bills** distinguishes four named utilities, some bills, unitemised inclusions, extras and unclear terms. Specify electricity, gas, water, internet or home essentials to require those items together. Administration fees, utility caps, deposits and conditional costs such as parking are shown where identified. Do not assume a missing fee is zero.
 - **Lease length** separates explicit annual offers, terms capped below a year, shorter minimums, flexible arrangements and cases that need confirmation. A 12-month ceiling gives no information on renewal. When only the annual filter is active, a separately identified 12-month rate takes priority over the headline rent.
 - Filter by suburb, distance, advertised move-in date, bond, property type, bathroom, furnishings, bed type, accessibility, parking and facilities. Click any result for the original Flatmates link and the other room options in that ad.
 - The map summarises options by suburb. Pins show the median displayed price or the number of distinct ads. Zoom in to reveal overlapping labels. Distances use suburb centroids and are approximate straight-line distances.
@@ -23,7 +23,7 @@ The survey covers 63 suburbs. We matched **2,202 distinct listing IDs** to **2,5
 Open the snapshot date or **Sources & coverage** for the full suburb list, the results-page totals, distinct ads collected and a link to each source. Starting points include [Sydney](https://flatmates.com.au/rooms/sydney-2000), [Haymarket](https://flatmates.com.au/rooms/haymarket-2000), [Kensington](https://flatmates.com.au/rooms/kensington-2033), [Kingsford](https://flatmates.com.au/rooms/kingsford-2032) and [Randwick](https://flatmates.com.au/rooms/randwick-2031).
 
 - Public result cards from the browser and same-day indexed pages were matched against individual ad details. Nearby recommendations beyond each suburb's own results were excluded. Repeated listing IDs were collapsed. A property can still have several independent ads.
-- Every option links to its source. Several prices in a single ad remain separately filterable. Prices, stay terms and bills are matched on the same option. Some corrections use explicit room headings or pricing statements from the description. Potential contradictions are flagged for review.
+- Every option links to its source. Several prices in a single ad remain separately filterable. Prices, stay terms and bills are matched on the same option. Some corrections use explicit room headings or pricing statements from the description. Where a source specifies a price range, a maximum budget must cover the top of that range. Potential contradictions are flagged for review.
 - The snapshot contains selected facts and URLs. It omits advertiser names, contact information, street addresses, listing descriptions, photos, account information and raw source pages.
 - Matching dates on the index do not imply an instantaneous census. Ordering, withdrawals and access limitations can leave gaps. The coverage table preserves discrepancies. In Chippendale, for example, different passes showed 121 to 128 ads. We matched 126 IDs to the first-page count of 126. Matching totals do not establish that all observations were simultaneous. “Available now” refers to the snapshot date.
 
@@ -37,12 +37,13 @@ python3 -m http.server 4380 --bind 127.0.0.1 --directory docs
 
 The public dataset is [snapshot.json](docs/data/snapshot.json). The `areas` object records source URLs, page counts, repeats, withdrawals and recovered ads. The signed `offset` is the difference between the selected first-page count and the number of populated slots in the corresponding paginated results before recovering missing IDs. Each `ads` entry has one stable listing ID, the original URL, a suburb, property facts and a `rooms` array. `p` is the advertised weekly price. `basis` is the unit of that price. `term` describes the evidence for a year. `min` and `max` store stated limits, with `w` for weeks and `m` for months. `inc` lists named bills. Source ages `-1` and `0` denote a live result page seen at collection and a same-day indexed page respectively.
 
-Run `node tools/check-data.mjs` with Node 22 or newer to verify the published dataset, filter semantics, original links, area reconciliation, language-independent CSV exports and example counts. The following checks exercise the page in a fresh, isolated test browser.
+Run `node tools/check-data.mjs` with Node 22 or newer to verify the published dataset, filter semantics, original links, area reconciliation, language-independent CSV exports and example counts. The following checks exercise the page in a fresh, isolated test browser. The price tests use real examples from this snapshot to cover lease-specific rates, occupancy limits, extra fees, range ceilings and conflicting terms.
 
 ```sh
 playwright-cli -s=harbour-test open 'http://127.0.0.1:4380/' --browser chrome
 playwright-cli -s=harbour-test run-code --filename tools/browser-check.js
 playwright-cli -s=harbour-test run-code --filename tools/layout-check.js
+playwright-cli -s=harbour-test run-code --filename tools/price-check.js
 playwright-cli -s=harbour-test close
 ```
 

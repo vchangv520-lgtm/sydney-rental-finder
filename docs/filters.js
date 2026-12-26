@@ -27,7 +27,7 @@ function pricing(f){
  const note={
   listed:t('The weekly price for the room, bed or whole property, as listed.','按广告列出的房间、床位或整套周租筛选。'),
   solo:t('Pay the full private-room rate or an explicit per-person price. Excludes whole homes, couples-only offers and unclear bed prices.','按独立卧室全价或明确的每人报价筛选。剔除整租、仅限情侣和床位价不明的选项。'),
-  split:t('Estimate only. Divide the whole-home rent equally. Check occupancy limits and bills on the listing.','仅为估算。将整套周租平均分摊，请核对房源入住人数限制和账单。')
+  split:t('Estimates include identified extra-occupant rent. Check occupancy limits and bills on the listing.','平摊估算计入已明确的超员加价。入住上限和账单请再核对原广告。')
  }
  return section(t('Weekly budget · AUD','每周预算 · 澳元'),radio(f,'mode',['listed','solo','split'])+
    help(note[f.mode])+(f.mode==='split'?`<div class="people"><span>${t('People sharing','合租人数')}</span><div>${[2,3,4,5,6,7,8].map(n=>`<button type="button" data-pick="people" data-value="${n}" aria-pressed="${f.people===n}">${n}</button>`).join('')}</div></div>`:'')+

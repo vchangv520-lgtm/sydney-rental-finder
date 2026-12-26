@@ -1,6 +1,6 @@
 import {icon as I} from './icons.js'
 import {zh,t,label,money,dateText,stayText,billText,yearText,listText,perUnit,nOptions,nListings,kmText,fmt} from './labels.js'
-import {onePerson,areaName,uniqueAds,price} from './model.js'
+import {onePerson,areaName,uniqueAds,price,weeklyTotal,splitEstimate} from './model.js'
 import {esc,button,openLink,areasChecked,amount,rateCaption,bedText,roomTitle,badge,yearBadge,star,compareButton} from './ui.js'
 
 const close=()=>button('close','x',t('Close','关闭'),'close')
@@ -31,6 +31,8 @@ export function yearExplanation(r){
  return t('Confirm the exact dates and maximum term with the advertiser.','请向发布者确认准确日期和最长租期。')
 }
 function budgetExplanation(r){
+ if(r.to&&r.basis==='person')return t('A range is quoted per person. Your budget must cover the top of the range. Confirm which bed is available.','此处列出每人价格区间，筛选预算需覆盖区间上限。请确认可订的床位。')
+ if(r.personQuote&&r.basis==='group')return t(`The room is quoted for two at ${money(r.personQuote)} each per week. Confirm whether a single bed can be booked independently.`,`两人合租时每人每周 ${money(r.personQuote)}，单独预订一个床位仍需确认。`)
  if(r.to)return t('This is a price range for multiple rooms. Individual prices and room types still need checking.','同一广告列出多间房的区间价，每间房的价格和类型待核实。')
  if(r.basis==='roomCheck'||r.room==='unknown')return t('Confirm the price basis and whether this includes a self-contained home. Excluded from the solo budget.','请确认计价方式和是否为独立住宅，此项未纳入单人预算。')
  if(r.basis==='home')return t('This is the full rent for the entire home. Any split is an estimate.','这是整套住宅的完整租金。平摊价仅作估算。')
@@ -40,17 +42,30 @@ function budgetExplanation(r){
  if(r.basis==='room')return t('The solo budget uses the full price of this private room. Couples may be quoted a different rent.','单人预算按独立卧室的完整报价计算。情侣入住可能另有报价。')
  return t('Check if the price covers one bed or the entire room. Excluded from the solo budget.','请确认是每个床位还是整个房间的价格。此报价未纳入单人预算。')
 }
+function charges(r){
+ return Object.entries(r.charges||{}).map(([key,value])=>label('charges',key)+' · '+(key==='maximum'?value:money(value)))
+}
+function extraCost(r){
+ if(!r.fee)return ''
+ const name=r.feeKind==='admin'?t('Administration fee','管理费'):r.feeKind==='cleaning'?t('Cleaning fee','清洁费'):r.feeKind==='utilities'?t('Utilities','账单'):t('Additional charge','额外收费')
+ if(r.feePeriod==='week')return name+' '+money(r.fee)+t(' per week. At the listed rent that totals ','/周。加上挂牌价后为 ')+money(r.p+r.fee)+t('/wk.','/周。')
+ if(r.feePeriod==='month')return name+' '+money(r.fee)+t(' per month per person. Confirm the bill terms.',' 每人每月，请确认账单条款。')
+ if(r.feePeriod==='once')return name+' '+money(r.fee)+t(' once.','，一次性。')
+ return name+' '+money(r.fee)+t('. Confirm how often it applies.','，请确认收取频率。')
+}
 function warning(r){
  const messages=[]
  if(r.ad.check==='mismatch')messages.push(t('The list and the detail page differ. The advertised rent and move-in date take priority. Recheck before relying on them.','列表与详情存在差异，优先采用列表的周租和入住日，请通过原链接复核。'))
  if(r.ad.check==='card')messages.push(t('Some details could not be verified. Check the source before comparing.','部分详情无法核实，比较前请查看原链接。'))
  if(r.fromDescription)messages.push(r.room==='whole'?t('The room heading or pricing notes identify an entire unit within a room listing. Check the original layout and occupancy.','虽然原广告分类为合租，但房型标题或报价说明指向整套。请确认具体户型和入住人数。'):t('The description and listing category differ. Verify the actual room arrangement.','广告正文和平台分类不同，请确认实际出租形式。'))
+ if(r.personQuote&&r.basis!=='group')messages.push(t(`The description mentions ${money(r.personQuote)} per person per week. Check the rate for this bed.`,`正文另提到每人每周 ${money(r.personQuote)}。请核对当前床位的报价。`))
  if(r.deposit)messages.push(t('Additional key deposit ','另有钥匙押金 ')+money(r.deposit))
  if(r.feeNote==='waiver')messages.push(t('A utility fee waiver is mentioned for residents who do not cook at home. Ask about eligibility.','原文提到不在家做饭可能免除账单费，请确认条件。'))
  if(r.feeEstimate)messages.push(t('The weekly extra is an estimate from the listing.','额外周费为广告中列出的估计值。'))
  if(r.ad.early)messages.push(t('The listing is marked Early Bird. Messaging access may be limited.','广告标记为 Early Bird，联系权限可能受限。'))
  if(r.flags?.length)messages.push(t('Check the description for possible conditions.','请核对原文中可能涉及的条件。')+' '+r.flags.map(k=>label('flags',k)).join(' · '))
- if(r.fee)messages.push((r.feeKind==='admin'?t('Administration fee','管理费'):r.feeKind==='cleaning'?t('Cleaning fee','清洁费'):r.feeKind==='utilities'?t('Utilities','账单'):t('Additional charge','额外收费'))+' '+money(r.fee)+(r.feePeriod==='week'?t(' per week. Rent plus this charge comes to ','/周。加上该项后为 ')+money(r.p+r.fee)+t('/wk.','/周。'):r.feePeriod==='unspecified'?t('. Confirm how often it applies.','，请确认收取频率。'):''))
+ if(r.fee)messages.push(extraCost(r))
+ messages.push(...charges(r))
  return messages.length?`<div class="warning-box">${I('triangle-alert',18)}<div>${messages.map(a=>`<p>${esc(a)}</p>`).join('')}</div></div>`:''
 }
 export function optionDialog(r,f,saved,comp,notes,rowsById){
@@ -66,15 +81,17 @@ export function optionDialog(r,f,saved,comp,notes,rowsById){
  }[r.bills]
  const rateList=r.rates?`<div class="list-chips">${Object.entries(r.rates).map(([period,rent])=>attr(period+t(' mo · ',' 个月 · ')+money(rent)+t('/wk','/周'))).join('')}</div>`:''
  const priceLine=r.to?money(r.p)+'–'+money(r.to):money(r.p)
- const estimate=f.mode==='split'&&r.basis==='home'?`<div class="estimate">${t('Est. per person','估算人均')} ${amount(r,f)} · ${t(`${f.people} people`,`${f.people} 人`)}</div>`:''
+ const people=Math.min(f.people,r.charges?.maximum??8)
+ const estimate=(weeklyTotal(r,f)!==r.p||f.mode==='split'&&r.basis==='home'&&people===f.people)?
+  `<div class="estimate">${t('Budget price','筛选使用的价格')} · ${amount(r,f)}${t('/wk','/周')} · ${rateCaption(r,f)}</div>`:''
  const roomNav=ad.rooms.length<2?'':`<div class="room-nav"><span>${t('Same listing','同一条广告')}</span><div>${ad.rooms.map((o,i)=>{
    const other=rowsById.get(ad.id+'-'+(i+1))
    return `<button data-do="detail" data-id="${other.id}" aria-pressed="${other.id===r.id}">${t('Option ','选项 ')}${i+1} · ${money(o.p)}</button>`
  }).join('')}</div></div>`
  const extraInfo=r.basis==='home'?`<div class="calculator">
     <label for="splitter">${t('Estimate a split','平摊试算')}</label>
-    <select id="splitter">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${n===f.people?'selected':''}>${n} ${t('people','人')}</option>`).join('')}</select>
-    <strong id="splitValue">${money(r.p/f.people)}${t(' each/wk',' 每人/周')}</strong></div>`:''
+    <select id="splitter">${[2,3,4,5,6,7,8].filter(n=>n<=(r.charges?.maximum??8)).map(n=>`<option value="${n}" ${n===people?'selected':''}>${n} ${t('people','人')}</option>`).join('')}</select>
+    <strong id="splitValue">${money(splitEstimate(r,f,people))}${t(' each/wk',' 每人/周')}</strong></div>`:''
  return `<div class="dialog-header"><div class="overline">${badge(r)}<span>${esc(ad.id)}</span></div><div class="actions">${star(r,saved)}${close()}</div></div>
   <div class="dialog-content">
    <div class="detail-title"><div><h2 id="dialogTitle">${esc(areaName(r.area,zh))}</h2><p>NSW ${geo.pc} · ${label('kind',r.kind)}</p></div>
@@ -117,7 +134,7 @@ export function aboutDialog(s,day){
   `这是整理自 Flatmates.com.au 的独立快照。${fmt(live)} 条来自采集时打开的列表页，${fmt(s.ads.length-live)} 条来自索引列表。价格和可租状态会变化，请打开原广告确认。`)}</p>
   <p>${t(`Each separately priced room or home is one option. Across ${pages} pages we collapsed ${repeats} repeated results.${s.excluded?` We also removed ${s.excluded} withdrawn listings.`:''} The same property may have several listing IDs.`,`每个单独报价的房间或整套住宅算一个选项。共核对 ${pages} 页，去除 ${repeats} 条跨页重复结果。${s.excluded?`另移除 ${s.excluded} 条已下架广告。`:''}同一套住宅也可能以不同广告编号出现。`)}</p>
   ${missing?`<p>${t(`${missing} listings need a second check on the source fields.`,`${missing} 条广告的平台字段待核实。`)}</p>`:''}
-  <p>${t(`We separately checked ${fmt(s.ads.filter(x=>x.screened).length)} detail pages for a closure notice. A page can change after collection. ${fmt(recovered)} listings were recovered from their own pages when results overlapped.`,`已单独检查 ${fmt(s.ads.filter(x=>x.screened).length)} 条详情页的下架提示。采集后状态可能改变。另有 ${fmt(recovered)} 条在跨页重复时通过原广告补回，均已计入总数。`)}</p>
+  <p>${t(`We separately checked ${fmt(s.ads.filter(x=>x.screened).length)} detail pages for a closure notice. A page can change after collection. ${fmt(recovered)} listings were recovered from their own pages when search totals or page order changed.`,`已单独检查 ${fmt(s.ads.filter(x=>x.screened).length)} 条详情页的下架提示。采集后状态可能改变。另有 ${fmt(recovered)} 条在分页总数或排序变化时通过原广告补回，均已计入总数。`)}</p>
   <p>${a.filter(([,v])=>v.count!==v.total).map(([name,v])=>`<strong>${esc(name)}</strong> ${v.count}/${v.total} · ${v.removed?t('withdrawn','已下架'):v.offset?t('page totals changed','分页总数变化'):t('overlapping pages','跨页重复')}`).join('<br>')}</p>
   ${section(t('Coverage by suburb','分区核对'),`<p>${t('“Found” counts distinct listing IDs. “Shown” is the total reported on the first result page. “Matched” counts listings whose detail fields agree with their card. When pages changed during collection, we matched listing IDs across checks. Dates, totals and ordering can differ, leaving gaps. Use each suburb link for the current search.','“收录”按广告编号去重，“原页”为首屏总数，“一致”为详情关键字段与列表一致的广告数。分页更新时会按广告编号交叉核对。页面时间、总数和排序的差异可能导致遗漏。可点击街区查看最新列表。')}</p>
   <div class="table-wrap"><table class="coverage"><thead><tr>${[t('Suburb','街区'),t('Found','收录'),t('Shown','原页'),t('Matched','一致'),t('Source','来源')].map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${details}</tbody></table></div>`)}
@@ -133,14 +150,18 @@ export function compareDialog(rows,f){
  const tr=(name,render)=>`<tr><th scope="row">${name}</th>${rows.map(r=>`<td>${render(r)}</td>`).join('')}</tr>`
  const metrics=[
   [t('Rate per week','每周租金'),r=>`<strong>${money(r.p)}${r.to?'–'+money(r.to):''}</strong><small>${perUnit(r)}</small>`],
-  [t('One person','单人预算'),r=>onePerson(r)?money(r.p):t('Not verified','不适用或未确认')],
+  [t('Budget price','预算筛选周租'),r=>`<strong>${amount(r,f)}</strong><small>${rateCaption(r,f)}</small>`],
+  [t('One person','单人预算'),r=>onePerson(r)?money(weeklyTotal(r,f)):t('Not verified','不适用或未确认')],
+  [t('Known weekly fee','已知额外周费'),r=>r.feePeriod==='week'?money(r.fee)+(r.feeEstimate?t(' estimated',' 估算'):'')+(r.feeNote==='waiver'?t(' · waiver possible',' · 可申请减免'):''):dash()],
+  [t('Admin fee','管理费'),r=>r.feeKind==='admin'?money(r.fee):dash()],
+  [t('Other terms','其他费用与条件'),r=>[...charges(r),r.deposit?t('Key deposit ','钥匙押金 ')+money(r.deposit):'',r.feePeriod==='month'?extraCost(r):'',r.personQuote?t('Check per-person rate ','待核实的每人价 ')+money(r.personQuote):''].filter(Boolean).join('<br>')||'—'],
   [t('Bond','押金'),r=>money(r.bond)],
   [t('Move-in','可入住日'),r=>dateText(r.av,true)],
   [t('Stay','租期'),r=>stayText(r)],
   [t('One year','能否满一年'),r=>yearBadge(r)],
   [t('Bills','账单'),r=>billText(r)+(r.inc.length?`<small>${listText('inc',r.inc)}</small>`:'')],
   [t('Type','类型'),r=>label('kind',r.kind)],
-  [t('Home','户型'),r=>bedText(r.ad,true)],
+  [t('Home','户型'),r=>bedText({...r.ad,beds:r.beds,baths:r.baths},!r.fromDescription)],
   [t('Bathroom','卫浴'),r=>r.room==='whole'?t('Entire home','整租'):label('bath',r.bath)],
   [t('Furniture','家具'),r=>label('furn',r.furn)],
   [t('Preferences','入住条件'),r=>label('accept',r.accept)],
@@ -162,9 +183,10 @@ export function csv(rows,f,day){
   [t('Room','出租类型'),r=>label('room',r.room)],[t('Property','房源类别'),r=>label('kind',r.kind)],
   [t('Listed AUD/wk','挂牌周租'),r=>r.p],[t('Range max','区间上限'),r=>r.to],[t('Price basis','计价方式'),r=>perUnit(r)],
   [t('Budget price AUD/wk','预算筛选周租'),r=>price(r,f).toFixed(2)],[t('Include checked fees','含已核实周费'),()=>f.extras?t('Yes','是'):t('No','否')],
-  [t('Solo AUD/wk','单人周租'),r=>onePerson(r)?r.p:null],[t('Est. split AUD/wk','估算平摊周租'),r=>r.basis==='home'&&f.mode==='split'?price(r,f).toFixed(2):null],
+  [t('Solo AUD/wk','单人周租'),r=>onePerson(r)?weeklyTotal(r,f):null],[t('Est. split AUD/wk','估算平摊周租'),r=>r.basis==='home'&&f.mode==='split'?price(r,f).toFixed(2):null],
   [t('Split by','平摊人数'),r=>r.basis==='home'&&f.mode==='split'?f.people:null],
-  [t('Bond AUD','押金'),r=>r.bond],[t('Known weekly extra AUD','已知额外周费'),r=>r.feePeriod==='week'?r.fee:null],[t('Admin fee AUD','管理费'),r=>r.feeKind==='admin'?r.fee:null],[t('Bills','账单'),r=>billText(r)],[t('Named inclusions','包含项目'),r=>listText('inc',r.inc)],
+  [t('Bond AUD','押金'),r=>r.bond],[t('Known weekly extra AUD','已知额外周费'),r=>r.feePeriod==='week'?r.fee:null],[t('Fee terms','周费条件'),r=>r.feeEstimate?t('Estimate','估算'):r.feeNote==='waiver'?t('Possible waiver','可申请减免'):null],[t('Admin fee AUD','管理费'),r=>r.feeKind==='admin'?r.fee:null],[t('Key deposit AUD','钥匙押金'),r=>r.deposit],[t('Bills','账单'),r=>billText(r)],[t('Named inclusions','包含项目'),r=>listText('inc',r.inc)],
+  [t('Other per-person quote (verify)','另列每人周租（需确认）'),r=>r.personQuote],[t('Monthly utilities AUD','每人每月账单'),r=>r.feePeriod==='month'?r.fee:null],[t('Other charges and conditions','其他费用与条件'),r=>charges(r).join(' / ')],
   [t('12-month rate in description','正文中的一年期周租'),r=>r.rates?.['12']],[t('Term source','租期依据'),r=>r.yearNote?t('Description','广告正文'):t('Listing fields','平台字段')],
   [t('Duration','租期'),r=>stayText(r)],[t('12 months','满一年'),r=>yearText(r)],[t('Available','可入住日'),r=>r.av==='now'?dateText('now'):r.av],
   [t('Bedrooms','卧室数'),r=>r.beds],[t('Bathrooms','卫浴数'),r=>r.baths],[t('Flatmates','室友数'),r=>r.ad.occupants],

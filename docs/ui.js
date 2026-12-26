@@ -8,9 +8,10 @@ export const openLink=(href,caption,cl='sourceLink')=>`<a class="${cl}" href="${
 export const areasChecked=s=>Object.values(s.areas).filter(x=>x.pages>0).length
 export const amount=(r,f)=>money(price(r,f))+(r.to?'–'+money(r.to):'')
 export function rateCaption(r,f){
+  if(f.mode==='split'&&r.basis==='home'&&f.people>r.charges?.maximum)return t('Above occupancy limit','超过入住上限')
   if(f.mode==='split'&&r.basis==='home')return t(`Est. each · ${f.people} people`,`每人估算 · ${f.people} 人`)
   if(yearRate(r,f)&&yearRate(r,f)!==r.p)return t('12-month rate','一年租价')
-  if(f.extras&&r.feePeriod==='week'&&r.fee)return perUnit(r)+t(' + fee',' 含周费')
+  if(f.extras&&r.feePeriod==='week'&&r.fee)return perUnit(r)+t(' incl. fee',' 含周费')
   return perUnit(r)
 }
 export const bedText=(ad,long=false)=>[
@@ -25,8 +26,11 @@ export const badge=(r,small=false)=>`<span class="badge ${r.room}">${small?'':I(
 export const yearBadge=r=>`<span class="termFlag ${r.term}" title="${esc(stayText(r))}">${r.term==='year'?I('circle-check',14):r.term==='short'?I('calendar-clock',14):I('circle-help',14)}${yearText(r)}</span>`
 export function tagText(r){
   if(r.ad.check)return t('Check details','请核对详情')
+  if(r.flags.includes('rateCheck'))return t('Verify rent','核对租金')
+  if(r.flags.includes('billsCheck'))return t('Verify bills','核对账单')
   if(r.fromDescription)return t('Check layout','核对户型')
-  if(r.feePeriod==='week'&&r.fee)return t('Extra ','另收 ')+(r.feeEstimate?'≈':'')+money(r.fee)+t('/wk','/周')
+  if(r.feeKind==='admin')return t('Admin ','管理费 ')+money(r.fee)
+  if(r.feePeriod==='week'&&r.fee)return t('Fee ','周费 ')+(r.feeEstimate?'≈':'')+money(r.fee)+t('/wk','/周')
   if(r.accept==='pair')return t('Couples only','限情侣')
   if(r.accept==='women'||r.accept==='men')return label('accept',r.accept)
   if(r.flags.includes('extra'))return t('Check fees','留意额外收费')
