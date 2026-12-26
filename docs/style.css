@@ -644,7 +644,7 @@ table small{display:block;color:var(--muted);font-size:12px;margin-top:3px;font-
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 
-/* Keep the single-occupant control alongside the price sort on larger screens. */
+/* Keep the single-occupant control next to the sort menu. */
 .solo-quick{white-space:nowrap;font-size:13.5px;gap:6px;font-weight:550;height:36px}
 .solo-quick[aria-pressed=true],.solo-quick:hover{color:var(--green)}
 .toggle-indicator{width:30px;height:17px;display:inline-flex;align-items:center;padding:2.5px;background:#a6b6b5;border-radius:30px;transition:background .15s}
@@ -652,7 +652,36 @@ table small{display:block;color:var(--muted);font-size:12px;margin-top:3px;font-
 [aria-pressed=true] .toggle-indicator{background:var(--green)}
 [aria-pressed=true] .toggle-indicator::after{transform:translateX(13px)}
 html[lang=en-AU] h1 em{margin-left:.055em}
-@media(max-width:790px){.solo-quick{display:none}}
+.solo-brief,.sort .sort-brief{display:none}
+@media(max-width:790px){
+ .solo-quick{display:inline-flex;align-items:center;font-size:12.5px;gap:5px;min-height:38px}
+ .solo-quick .icon,.sort .sort-label,.sort .down{display:none}
+ .sort .sort-brief{display:inline}
+ .sort{min-height:38px}
+}
+@media(max-width:650px){
+ .solo-label,.layout-switch span{display:none}
+ .solo-brief{display:inline}
+ .toolbar-actions{gap:8px}
+}
+@media(max-width:410px){
+ .sort .sort-brief{display:none}
+ .sort{width:27px;justify-content:center}
+ .sort .icon:first-child{width:17px}
+}
+@media(max-width:365px){
+ .toolbar-actions{gap:5px}
+ #toolbar{gap:4px}
+ .solo-quick{font-size:12px;gap:4px}
+}
+@media(max-width:340px){
+ .toolbar-actions{gap:4px}
+ .tools-trigger{width:27px}
+ .layout-switch button{width:27px}
+ .solo-quick .toggle-indicator{display:none}
+ .solo-quick{min-width:38px;border-radius:8px;border:1px solid var(--line);justify-content:center;height:30px;min-height:30px}
+ .solo-quick[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+}
 @media(min-width:951px) and (max-height:820px){
  .head-content{height:60px}
  .hero-inner{height:170px;gap:9px}

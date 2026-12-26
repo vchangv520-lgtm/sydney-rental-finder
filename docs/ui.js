@@ -112,15 +112,16 @@ export function filterBar(f){
 export function toolbar(rows,f,layout,view){
  const n=uniqueAds(rows)
  const unit=t(rows.length===1?'option':'options','个选项')
+ const compactSort=({default:t('Sort','排序'),low:t('Rent ↑','租金 ↑'),high:t('Rent ↓','租金 ↓'),available:t('Move-in','入住日'),bond:t('Bond','押金'),cbd:'CBD',unsw:'UNSW',rooms:t('Beds','卧室')})[f.sort]
  const tabs=['list','split','map'].map((type,i)=>{
    const cap=[t('List','列表'),t('Split view','分栏'),t('Map','地图')][i]
    return `<button data-do="view" data-id="${type}" title="${cap}" aria-label="${cap}" aria-pressed="${layout===type}">${I(['list','panel-left','map'][i],17)}<span>${cap}</span></button>`
  }).join('')
  return `<div class="counter"><h2>${fmt(rows.length)} ${unit}</h2><span class="counter-detail">${t('from ','来自 ')}${nListings(n)}</span></div>
  <div class="toolbar-actions">
-  <button class="solo-quick" data-do="solo" aria-pressed="${f.mode==='solo'}" title="${t('Full private-room rent or explicit per-person prices','独立卧室全价或明确的每人价')}">${I('user-round',16)} <span>${t('One person','单人价格')}</span><span class="toggle-indicator"></span></button>
-  <label class="sort">
-    ${I('arrow-up-down',16)}<span>${label('sort',f.sort)}</span>${I('chevron-down',14,'down')}
+  <button class="solo-quick" data-do="solo" aria-label="${t('One person','单人价格')}" aria-pressed="${f.mode==='solo'}" title="${t('Full private-room rent or explicit per-person prices','独立卧室全价或明确的每人价')}">${I('user-round',16)} <span class="solo-label">${t('One person','单人价格')}</span><span class="solo-brief">${t('Solo','单人')}</span><span class="toggle-indicator"></span></button>
+  <label class="sort" title="${label('sort',f.sort)}">
+    ${I('arrow-up-down',16)}<span class="sort-label">${label('sort',f.sort)}</span><span class="sort-brief">${compactSort}</span>${I('chevron-down',14,'down')}
     <select id="sort" aria-label="${t('Sort by','排序')}">${sorts.map(k=>`<option value="${k}" ${f.sort===k?'selected':''}>${label('sort',k)}</option>`).join('')}</select>
   </label>
   <div class="layout-switch" role="group" aria-label="${t('Results layout','视图')}">${tabs}</div>
