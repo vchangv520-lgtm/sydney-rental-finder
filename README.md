@@ -18,14 +18,14 @@ Harbourlist is an independent, dated rental search for Sydney CBD, UNSW Kensingt
 
 The snapshot is dated **26 December 2026, Sydney time**. It has no scheduled refresh. Availability, fees and eligibility can change. Confirm terms with the advertiser using the original listing before acting. The site has no affiliation with Flatmates.com.au.
 
-The survey covers 63 suburbs. A suburb qualifies if its centre is within 4 km or a boundary is within 3 km of either Sydney Town Hall or UNSW Kensington. Some suburbs belong to both areas. This broad definition can include properties farther away within the same suburb.
+The survey covers 63 suburbs. We matched **2,202 distinct listing IDs** to **2,539 room or property options** across 219 search pages. This includes 503 listings observed in the browser and 1,699 from same-day public index results. Each listing has a corresponding detail page checked for a withdrawal notice. A suburb qualifies if its centre is within 4 km or a boundary is within 3 km of either Sydney Town Hall or UNSW Kensington. Some suburbs belong to both areas. This broad definition can include properties farther away within the same suburb.
 
 Open the snapshot date or **Sources & coverage** for the full suburb list, the results-page totals, distinct ads collected and a link to each source. Starting points include [Sydney](https://flatmates.com.au/rooms/sydney-2000), [Haymarket](https://flatmates.com.au/rooms/haymarket-2000), [Kensington](https://flatmates.com.au/rooms/kensington-2033), [Kingsford](https://flatmates.com.au/rooms/kingsford-2032) and [Randwick](https://flatmates.com.au/rooms/randwick-2031).
 
 - Public result cards from the browser and same-day indexed pages were matched against individual ad details. Nearby recommendations beyond each suburb's own results were excluded. Repeated listing IDs were collapsed. A property can still have several independent ads.
 - Every option links to its source. Several prices in a single ad remain separately filterable. Prices, stay terms and bills are matched on the same option. Some corrections use explicit room headings or pricing statements from the description. Potential contradictions are flagged for review.
 - The snapshot contains selected facts and URLs. It omits advertiser names, contact information, street addresses, listing descriptions, photos, account information and raw source pages.
-- Matching dates on the index do not imply an instantaneous census. Ordering, withdrawals and access limitations can leave gaps. The coverage table preserves discrepancies. “Available now” refers to the snapshot date.
+- Matching dates on the index do not imply an instantaneous census. Ordering, withdrawals and access limitations can leave gaps. The coverage table preserves discrepancies. In Chippendale, for example, different passes showed 121 to 128 ads. We matched 126 IDs to the first-page count of 126. Matching totals do not establish that all observations were simultaneous. “Available now” refers to the snapshot date.
 
 ## Running locally
 
@@ -35,7 +35,7 @@ The site is served by GitHub Pages from `main` at `/docs`. All scripts, map asse
 python3 -m http.server 4380 --bind 127.0.0.1 --directory docs
 ```
 
-The public dataset is [snapshot.json](docs/data/snapshot.json). The `areas` object records source URLs, page counts, repeats, withdrawals and recovered ads. Each `ads` entry has one stable listing ID, the original URL, a suburb, property facts and a `rooms` array. `p` is the advertised weekly price. `basis` is the unit of that price. `term` describes the evidence for a year. `min` and `max` store stated limits, with `w` for weeks and `m` for months. `inc` lists named bills. Source ages `-1` and `0` denote a live result page seen at collection and a same-day indexed page respectively.
+The public dataset is [snapshot.json](docs/data/snapshot.json). The `areas` object records source URLs, page counts, repeats, withdrawals and recovered ads. The signed `offset` is the difference between the selected first-page count and the number of populated slots in the corresponding paginated results before recovering missing IDs. Each `ads` entry has one stable listing ID, the original URL, a suburb, property facts and a `rooms` array. `p` is the advertised weekly price. `basis` is the unit of that price. `term` describes the evidence for a year. `min` and `max` store stated limits, with `w` for weeks and `m` for months. `inc` lists named bills. Source ages `-1` and `0` denote a live result page seen at collection and a same-day indexed page respectively.
 
 Run `node tools/check-data.mjs` with Node 22 or newer to verify the published dataset, filter semantics, original links, area reconciliation, language-independent CSV exports and example counts. The following checks exercise the page in a fresh, isolated test browser.
 
