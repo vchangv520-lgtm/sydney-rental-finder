@@ -1,0 +1,11 @@
+[out:json][timeout:60][bbox:-33.998,151.115,-33.790,151.324];
+(
+ way[highway~"^(motorway|trunk|primary|secondary|tertiary)$"][tunnel!=yes];
+ way[railway~"^(rail|light_rail)$"][tunnel!=yes];
+ way[leisure~"^(park|golf_course|nature_reserve|stadium)$"][name];
+ way[landuse~"^(forest|recreation_ground|cemetery)$"];
+ way[natural~"^(water|wood|beach)$"];
+ way[amenity=university][name];
+ way[boundary=national_park];
+);
+out geom;

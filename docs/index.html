@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fcf7ec">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Compare rooms and entire homes around Sydney CBD and UNSW Kensington by weekly budget, lease duration, availability and individual bills.">
+  <title>Harbourlist — Sydney rentals near the CBD &amp; UNSW</title>
+  <link rel="icon" href="./assets/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/harbour.webp" as="image">
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/leaflet.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a href="#main" id="skip">Skip to results</a>
+  <header id="header"></header>
+  <section id="hero" aria-labelledby="headline"></section>
+  <div class="sticky" id="filters"></div>
+  <div class="wrap" id="chips"></div>
+  <main class="wrap" id="main" tabindex="-1">
+    <div id="toolbar"></div>
+    <div id="workspace" class="split">
+      <section id="results" aria-label="Rentals">
+       <div id="loader" role="status">Loading the Sydney rental snapshot…</div>
+       <noscript>Enable JavaScript to use the filters. <a href="https://flatmates.com.au/rooms/sydney-2000">Browse Sydney</a> · <a href="https://flatmates.com.au/rooms/kensington-2033">Browse Kensington</a></noscript>
+      </section>
+      <aside id="mapPanel" hidden>
+        <div id="map"></div>
+        <div id="mapTools"></div>
+        <div id="mapKey"></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap" id="footer"></footer>
+  <div id="compareBar"></div>
+  <dialog id="panel"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="announcement" class="sr" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.work/
+.venv/
+.playwright-cli/
+output/
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
